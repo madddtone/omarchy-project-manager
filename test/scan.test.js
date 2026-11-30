@@ -18,6 +18,7 @@ test("scanArgs includes roots, depth, exclude and editor commands", () => {
   assert.ok(args.includes("--concurrency") && args[args.indexOf("--concurrency") + 1] === "8")
   assert.ok(args.includes("--editor-command") && args.includes("code"))
   assert.ok(args.includes("--need") && args.includes("make") && args.includes("foot"))
+  assert.ok(args.includes("herdr-app"))
   assert.ok(args.includes("--"))
   assert.ok(args.includes("/home/u/Projects/foo"))
 })

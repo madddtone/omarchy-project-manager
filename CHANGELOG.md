@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Add "Open in new Herdr space" (`Ctrl+Shift+H`), shown when `herdr-app` is
+  installed, to open the project as a named Herdr space with its folder.
+- Fix "Open terminal here" opening in the previously opened project's
+  directory when the terminal reuses a running instance (Ghostty's GTK
+  single-instance mode drops `--working-directory` for plain new windows).
+  Plain shells now start with an explicit `cd` command.
+
 ## 0.1.0
 
 Initial release.

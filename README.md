@@ -37,6 +37,8 @@ derives from `omarchy.clipboard`, so it follows the `[menu]` theme tokens.
   Godot built in; add your own. Unavailable editors are greyed out.
 - **Terminal & files** — open a terminal in the project dir (`Shift+Enter`) or
   the file manager (`Alt+Enter`); the terminal command is configurable.
+- **Herdr spaces** — open a project as a new Herdr space
+  (`Ctrl+Shift+H`) when `herdr-app` is installed.
 - **Git at a glance** — branch, dirty, ahead/behind in the row and detail pane;
   any git repo gets an "Open in lazygit" action (`Ctrl+Shift+G`).
 - **Clone & create** — `Ctrl+L` clones a repo; `Ctrl+N` scaffolds a new project
@@ -83,6 +85,7 @@ o.bind("SUPER + SHIFT + O", "Project manager", "omarchy-shell shell toggle kalel
 - For actions: `wl-copy`, `xdg-open`, `xdg-terminal-exec`,
   `omarchy-launch-browser`. Actions whose tool is missing are disabled, not
   broken.
+- Optional: `herdr-app` for "Open in new Herdr space".
 
 ## Keybindings
 
@@ -100,6 +103,7 @@ o.bind("SUPER + SHIFT + O", "Project manager", "omarchy-shell shell toggle kalel
 | `Ctrl+P` | Pin / unpin the current project |
 | `Ctrl+G` | Open the repository in the browser |
 | `Ctrl+Shift+G` | Open the repo in lazygit |
+| `Ctrl+Shift+H` | Open the project in a new Herdr space |
 | `Ctrl+Y` | Copy the project path |
 | `Ctrl+N` | New project (name, then template) |
 | `Ctrl+L` | Clone a repository (URL prompt) |

@@ -101,6 +101,10 @@ Item {
     for (var i = 0; i < root.actions.length; i++) if (root.actions[i].id === "git:lazygit") return true
     return false
   }
+  readonly property bool hasHerdrAction: {
+    for (var i = 0; i < root.actions.length; i++) if (root.actions[i].id === "herdr") return true
+    return false
+  }
 
   // -------------------------------------------------------------- opening
 
@@ -536,6 +540,9 @@ Item {
           } else if (event.key === Qt.Key_P && ctrl) {
             var proj = root.currentProject
             if (proj && root.svc) { root.svc.togglePin(proj.path); root.rebuildRows() }
+            event.accepted = true
+          } else if (event.key === Qt.Key_H && ctrl && shift) {
+            root.runActionById("herdr")
             event.accepted = true
           } else if (event.key === Qt.Key_G && ctrl && shift) {
             root.runActionById("git:lazygit")
@@ -1110,6 +1117,7 @@ Item {
             if (root.focusArea === "actions") {
               var s = "\u2191\u2193 move  ·  Enter run"
               if (root.hasLazygitAction) s += "  ·  Ctrl \u21e7G lazygit"
+              if (root.hasHerdrAction) s += "  ·  Ctrl \u21e7H herdr"
               s += "  ·  Ctrl G browser  ·  Ctrl Y copy  ·  Ctrl P pin  ·  \u2190 list  ·  Esc close"
               return s
             }

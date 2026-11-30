@@ -42,6 +42,8 @@ function scanArgs(config, scriptPath, home) {
   }
 
   if (isObject(cfg.terminal) && cfg.terminal.command) args.push("--need", String(cfg.terminal.command))
+  // Herdr is optional; the action only appears when its CLI is installed.
+  args.push("--need", "herdr-app")
   var actions = Array.isArray(cfg.actions) ? cfg.actions : []
   for (var a = 0; a < actions.length; a++) {
     if (actions[a] && actions[a].requires) args.push("--need", String(actions[a].requires))

@@ -153,6 +153,19 @@ test("actionsFor includes editor, terminal, files, browser, copy, pin, tasks", (
   assert.ok(ids.includes("task:test"))
 })
 
+test("actionsFor offers a Herdr space only when herdr-app is installed", () => {
+  const cfg = Store.normalizeConfig("", HOME)
+  const project = { name: "app", path: "/p", pinned: false, git: null, types: [], tasks: [] }
+  assert.ok(Store.actionsFor(project, cfg, ["herdr-app"], "").some(a => a.id === "herdr"))
+  assert.equal(Store.actionsFor(project, cfg, [], "").some(a => a.id === "herdr"), false)
+})
+
+test("commandFor opens a new Herdr space in the project folder", () => {
+  const cfg = Store.normalizeConfig("", HOME)
+  const out = Store.commandFor({ kind: "herdr" }, { name: "my app", path: "/p/my app" }, cfg)
+  assert.deepEqual(out.argv, ["herdr-app", "do", "space.new", "--name", "my app", "--folder", "/p/my app"])
+})
+
 test("actionsFor greys out tasks with missing tools", () => {
   const cfg = Store.normalizeConfig("", HOME)
   const project = { path: "/p", pinned: false, git: null, types: [], tasks: [{ name: "t", command: "x", requires: "nope" }] }
@@ -166,6 +179,23 @@ test("commandFor renders editor args with the project path", () => {
   }), HOME)
   const out = Store.commandFor({ kind: "editor-gui", editorId: "vscode" }, { path: "/p" }, cfg)
   assert.deepEqual(out.argv, ["setsid", "uwsm-app", "--", "code", "-n", "/p"])
+})
+
+test("terminalArgv cds explicitly when opening a plain shell", () => {
+  const cfg = Store.normalizeConfig("", HOME)
+  const out = Store.terminalArgv("/p q", "", "app.id", cfg)
+  assert.ok(out.argv.includes("--dir=/p q"))
+  assert.deepEqual(out.argv.slice(-4), [
+    "-e", "bash", "-lc",
+    'cd \'/p q\' && exec "${SHELL:-bash}"; st=$?; printf \'\\n[exit %s] \' "$st"; read -r _'
+  ])
+})
+
+test("terminalArgv leaves an explicit command alone", () => {
+  const cfg = Store.normalizeConfig("", HOME)
+  const out = Store.terminalArgv("/p", "nvim /p", "app.id", cfg)
+  assert.ok(out.argv[out.argv.length - 1].startsWith("nvim /p; st=$?"))
+  assert.equal(out.argv[out.argv.length - 1].startsWith("cd "), false)
 })
 
 test("commandFor builds a shell command for copy", () => {

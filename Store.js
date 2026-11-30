@@ -580,6 +580,9 @@ function actionsFor(project, config, available, effectiveEditorId) {
 
   actions.push({ id: "terminal", kind: "terminal", label: "Open terminal here", hint: "\u21e7Enter", enabled: true })
   actions.push({ id: "files", kind: "files", label: "Open file manager", hint: "\u2325Enter", enabled: commandAvailable("xdg-open", available) })
+  if (commandAvailable("herdr-app", available)) {
+    actions.push({ id: "herdr", kind: "herdr", label: "Open in new Herdr space", hint: "Ctrl \u21e7H", enabled: true })
+  }
 
   var url = project.git ? remoteToWebUrl(project.git.remote) : ""
   actions.push({
@@ -630,12 +633,21 @@ function actionsFor(project, config, available, effectiveEditorId) {
 // opens a shell in the directory.
 function terminalArgv(dir, command, appId, config) {
   var terminal = (config && config.terminal) || { command: "xdg-terminal-exec", args: ["--dir={path}"] }
+  var target = String(dir == null ? "" : dir)
   var rendered = (terminal.args || ["--dir={path}"]).map(function (a) {
-    return String(a).replace(/\{path\}/g, String(dir == null ? "" : dir))
+    return String(a).replace(/\{path\}/g, target)
   })
   var argv = ["setsid", "uwsm-app", "--", String(terminal.command || "xdg-terminal-exec")].concat(rendered)
   if (appId) argv.push("--app-id=" + appId)
   var cmd = String(command == null ? "" : command)
+  // Terminals that reuse a running instance (Ghostty's gtk-single-instance
+  // mode) drop --working-directory for a plain new window: the forwarded
+  // window inherits the first instance's directory instead. Pass an explicit
+  // cd as the terminal command so every window lands in the right place.
+  if (!cmd) {
+    cmd = 'exec "${SHELL:-bash}"'
+    if (target) cmd = "cd " + shellQuote(target) + " && " + cmd
+  }
   if (cmd) {
     var hold = "; st=$?; printf '\\n[exit %s] ' \"$st\"; read -r _"
     argv.push("-e", "bash", "-lc", cmd + hold)
@@ -662,6 +674,10 @@ function commandFor(action, project, config) {
 
   if (action.kind === "terminal") return terminalArgv(path, "", "kalel.project-manager.terminal", config)
   if (action.kind === "files") return { argv: ["setsid", "uwsm-app", "--", "xdg-open", path] }
+  if (action.kind === "herdr") {
+    var name = String(project && project.name ? project.name : basename(path))
+    return { argv: ["herdr-app", "do", "space.new", "--name", name, "--folder", path] }
+  }
   if (action.kind === "github") {
     if (!action.url) return null
     return { argv: ["setsid", "uwsm-app", "--", "omarchy-launch-browser", action.url] }
